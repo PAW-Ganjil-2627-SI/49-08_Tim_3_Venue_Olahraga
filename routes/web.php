@@ -30,4 +30,8 @@ Route::middleware('auth')->group(function () {
             Route::resource('pelanggan', PelangganController::class)
                 ->parameters(['pelanggan' => 'pelanggan']);
         });
+        // Route per modul: tiap anggota mengisi file route miliknya sendiri
+foreach (['lapangan', 'jadwal', 'booking', 'pembayaran'] as $modul) {
+    require __DIR__ . "/{$modul}.php";
+}
 });

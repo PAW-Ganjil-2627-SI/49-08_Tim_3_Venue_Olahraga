@@ -16,19 +16,28 @@
             </button>
 
             <div class="collapse navbar-collapse" id="navMenu">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">Dashboard</a>
-                    </li>
-                    @if(Auth::user()->isAdmin())
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.pelanggan.*') ? 'active' : '' }}" href="{{ route('admin.pelanggan.index') }}">Kelola Pelanggan</a>
-                        </li>
-                    @endif
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('profil.*') ? 'active' : '' }}" href="{{ route('profil.edit') }}">Profil Saya</a>
-                    </li>
-                </ul>
+                @php
+    $menu = [
+        ['route' => 'dashboard',              'pattern' => 'dashboard',          'label' => 'Dashboard',        'admin' => false],
+        ['route' => 'lapangan.index',         'pattern' => 'lapangan.*',         'label' => 'Lapangan',         'admin' => false],
+        ['route' => 'jadwal.index',           'pattern' => 'jadwal.*',           'label' => 'Jadwal',           'admin' => false],
+        ['route' => 'booking.index',          'pattern' => 'booking.*',          'label' => 'Booking Saya',     'admin' => false],
+        ['route' => 'admin.pelanggan.index',  'pattern' => 'admin.pelanggan.*',  'label' => 'Kelola Pelanggan', 'admin' => true],
+        ['route' => 'admin.lapangan.index',   'pattern' => 'admin.lapangan.*',   'label' => 'Kelola Lapangan',  'admin' => true],
+        ['route' => 'admin.booking.index',    'pattern' => 'admin.booking.*',    'label' => 'Kelola Booking',   'admin' => true],
+        ['route' => 'admin.pembayaran.index', 'pattern' => 'admin.pembayaran.*', 'label' => 'Pembayaran',       'admin' => true],
+        ['route' => 'profil.edit',            'pattern' => 'profil.*',           'label' => 'Profil Saya',      'admin' => false],
+    ];
+@endphp
+<ul class="navbar-nav me-auto">
+    @foreach($menu as $item)
+        @continue($item['admin'] && ! Auth::user()->isAdmin())
+        @continue(! Route::has($item['route']))
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs($item['pattern']) ? 'active' : '' }}" href="{{ route($item['route']) }}">{{ $item['label'] }}</a>
+        </li>
+    @endforeach
+</ul>
 
                 <span class="navbar-text me-3">
                     {{ Auth::user()->nama }}

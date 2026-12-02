@@ -39,4 +39,9 @@ class Pelanggan extends Authenticatable
             default => 'bg-secondary',
         };
     }
+
+    public function bookings()
+    {
+        return $this->hasMany(Booking::class, 'pelanggan_id');
+    }
 }
