@@ -13,6 +13,8 @@ class DatabaseSeeder extends Seeder
             LapanganSeeder::class,
             BookingSeeder::class,
             PembayaranSeeder::class,
+            InstrukturSeeder::class,
+            AlatSeeder::class,
         ]);
     }
 }

@@ -1,4 +1,3 @@
-
 <?php
 
 namespace App\Http\Controllers;
@@ -9,50 +8,39 @@ use Illuminate\Validation\Rule;
 
 class CourtController extends Controller
 {
-    // Daftar lapangan untuk user
-    public function index()
+    // USER: daftar lapangan aktif (route: lapangan.index)
+    public function daftar()
     {
-        $courts = Court::where('status', 'aktif')
-            ->orderBy('nama')
-            ->paginate(9);
+        $courts = Court::where('status', 'aktif')->orderBy('nama')->get();
 
         return view('lapangan.index', compact('courts'));
     }
 
-    // Daftar lapangan untuk admin
-    public function adminIndex(Request $request)
+    // ADMIN: kelola lapangan (route: admin.lapangan.*)
+    public function index(Request $request)
     {
-        $q = trim((string) $request->query('q', ''));
+        $cari = trim((string) $request->query('cari', ''));
 
-        $courts = Court::when($q !== '', function ($query) use ($q) {
-            $query->where('nama', 'like', "%{$q}%")
-                ->orWhere('jenis_olahraga', 'like', "%{$q}%");
-        })->orderByDesc('id')->paginate(10)->withQueryString();
+        $courts = Court::query()
+            ->when($cari !== '', fn ($q) => $q->where('nama', 'like', "%{$cari}%")
+                ->orWhere('jenis_olahraga', 'like', "%{$cari}%"))
+            ->orderBy('nama')
+            ->paginate(10)
+            ->withQueryString();
 
-        return view('admin.lapangan.index', compact('courts', 'q'));
+        return view('admin.lapangan.index', compact('courts', 'cari'));
     }
 
     public function create()
     {
-        return view('admin.lapangan.create');
+        return view('admin.lapangan.create', ['court' => new Court()]);
     }
 
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'nama' => 'required|string|max:100',
-            'jenis_olahraga' => 'required|string|max:50',
-            'harga_per_jam' => 'required|integer|min:1',
-            'deskripsi' => 'nullable|string',
-            'jam_buka' => 'required|date_format:H:i',
-            'jam_tutup' => 'required|date_format:H:i|after:jam_buka',
-            'status' => ['required', Rule::in(Court::STATUS)],
-        ]);
+        Court::create($this->validasi($request));
 
-        Court::create($data);
-
-        return redirect()->route('admin.lapangan.index')
-            ->with('success', 'Lapangan berhasil ditambahkan.');
+        return redirect()->route('admin.lapangan.index')->with('success', 'Lapangan berhasil ditambahkan.');
     }
 
     public function edit(Court $court)
@@ -62,34 +50,32 @@ class CourtController extends Controller
 
     public function update(Request $request, Court $court)
     {
-        $data = $request->validate([
-            'nama' => 'required|string|max:100',
-            'jenis_olahraga' => 'required|string|max:50',
-            'harga_per_jam' => 'required|integer|min:1',
-            'deskripsi' => 'nullable|string',
-            'jam_buka' => 'required|date_format:H:i',
-            'jam_tutup' => 'required|date_format:H:i|after:jam_buka',
-            'status' => ['required', Rule::in(Court::STATUS)],
-        ]);
+        $court->update($this->validasi($request));
 
-        $court->update($data);
-
-        return redirect()->route('admin.lapangan.index')
-            ->with('success', 'Data lapangan berhasil diperbarui.');
+        return redirect()->route('admin.lapangan.index')->with('success', 'Lapangan berhasil diperbarui.');
     }
 
     public function destroy(Court $court)
     {
-        if ($court->bookings()->exists()) {
-            return back()->with(
-                'error',
-                'Lapangan tidak bisa dihapus karena sudah memiliki riwayat booking.'
-            );
-        }
-
         $court->delete();
 
-        return redirect()->route('admin.lapangan.index')
-            ->with('success', 'Lapangan berhasil dihapus.');
+        return redirect()->route('admin.lapangan.index')->with('success', 'Lapangan berhasil dihapus.');
+    }
+
+    private function validasi(Request $request): array
+    {
+        return $request->validate([
+            'nama'            => ['required', 'string', 'max:100'],
+            'jenis_olahraga'  => ['required', 'string', 'max:50'],
+            'jenis_permukaan' => ['nullable', Rule::in(Court::PERMUKAAN)],
+            'panjang'         => ['nullable', 'numeric', 'min:0'],
+            'lebar'           => ['nullable', 'numeric', 'min:0'],
+            'harga_per_jam'   => ['required', 'integer', 'min:0'],
+            'jam_buka'        => ['required', 'date_format:H:i'],
+            'jam_tutup'       => ['required', 'date_format:H:i', 'after:jam_buka'],
+            'status'          => ['required', Rule::in(Court::STATUS)],
+            'status_fisik'    => ['required', Rule::in(Court::STATUS_FISIK)],
+            'deskripsi'       => ['nullable', 'string'],
+        ]);
     }
 }

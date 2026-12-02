@@ -24,6 +24,8 @@
         ['route' => 'booking.index',          'pattern' => 'booking.*',          'label' => 'Booking Saya',     'admin' => false],
         ['route' => 'admin.pelanggan.index',  'pattern' => 'admin.pelanggan.*',  'label' => 'Kelola Pelanggan', 'admin' => true],
         ['route' => 'admin.lapangan.index',   'pattern' => 'admin.lapangan.*',   'label' => 'Kelola Lapangan',  'admin' => true],
+        ['route' => 'admin.instruktur.index', 'pattern' => 'admin.instruktur.*', 'label' => 'Kelola Instruktur', 'admin' => true],
+        ['route' => 'admin.alat.index',       'pattern' => 'admin.alat.*',       'label' => 'Kelola Alat',      'admin' => true],
         ['route' => 'admin.booking.index',    'pattern' => 'admin.booking.*',    'label' => 'Kelola Booking',   'admin' => true],
         ['route' => 'admin.pembayaran.index', 'pattern' => 'admin.pembayaran.*', 'label' => 'Pembayaran',       'admin' => true],
         ['route' => 'profil.edit',            'pattern' => 'profil.*',           'label' => 'Profil Saya',      'admin' => false],
