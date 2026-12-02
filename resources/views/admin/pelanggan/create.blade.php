@@ -1,25 +1,27 @@
+
 @extends('layouts.app')
 
-@section('title', 'Tambah Pelanggan')
+@section('title', 'Tambah Lapangan')
 
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-4">
-                <h4 class="mb-4">Tambah Pelanggan</h4>
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h4 class="mb-0">Tambah Lapangan</h4>
+    </div>
 
-                <form action="{{ route('admin.pelanggan.store') }}" method="POST">
-                    @csrf
-                    @include('admin.pelanggan._form', ['pelanggan' => null])
+    <div class="card-body">
+        <form action="{{ route('admin.lapangan.store') }}" method="POST">
+            @csrf
 
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">Simpan</button>
-                        <a href="{{ route('admin.pelanggan.index') }}" class="btn btn-outline-secondary">Batal</a>
-                    </div>
-                </form>
-            </div>
-        </div>
+            @include('admin.lapangan._form')
+
+            <button type="submit" class="btn btn-primary">
+                Simpan Lapangan
+            </button>
+
+            <a href="{{ route('admin.lapangan.index') }}"
+               class="btn btn-secondary">Kembali</a>
+        </form>
     </div>
 </div>
 @endsection

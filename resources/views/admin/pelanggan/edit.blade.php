@@ -1,26 +1,29 @@
+
 @extends('layouts.app')
 
-@section('title', 'Edit Pelanggan')
+@section('title', 'Edit Lapangan')
 
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-4">
-                <h4 class="mb-4">Edit Pelanggan</h4>
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h4 class="mb-0">Edit Lapangan</h4>
+    </div>
 
-                <form action="{{ route('admin.pelanggan.update', $pelanggan) }}" method="POST">
-                    @csrf
-                    @method('PUT')
-                    @include('admin.pelanggan._form', ['pelanggan' => $pelanggan])
+    <div class="card-body">
+        <form action="{{ route('admin.lapangan.update', $court) }}"
+              method="POST">
+            @csrf
+            @method('PUT')
 
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
-                        <a href="{{ route('admin.pelanggan.index') }}" class="btn btn-outline-secondary">Batal</a>
-                    </div>
-                </form>
-            </div>
-        </div>
+            @include('admin.lapangan._form')
+
+            <button type="submit" class="btn btn-primary">
+                Update Lapangan
+            </button>
+
+            <a href="{{ route('admin.lapangan.index') }}"
+               class="btn btn-secondary">Kembali</a>
+        </form>
     </div>
 </div>
 @endsection
