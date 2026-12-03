@@ -33,4 +33,50 @@ class Booking extends Model
     {
         return $this->hasOne(Payment::class, 'booking_id');
     }
+
+    public function alats()
+    {
+        return $this->belongsToMany(Alat::class, 'booking_alat')
+            ->withPivot('jumlah', 'harga_satuan', 'subtotal')
+            ->withTimestamps();
+    }
+
+    // Booking yang masih aktif (bukan batal) dan jamnya bertabrakan dengan rentang ini
+    public function scopeAktifPadaJam($query, string $tanggal, string $mulai, string $selesai)
+    {
+        return $query->whereDate('tanggal', $tanggal)
+            ->where('status', '!=', 'batal')
+            ->where('jam_mulai', '<', $selesai)
+            ->where('jam_selesai', '>', $mulai);
+    }
+
+    // Sama seperti di atas, tapi khusus satu lapangan (dipakai untuk cek jam bentrok)
+    public function scopeBentrok($query, int $courtId, string $tanggal, string $mulai, string $selesai)
+    {
+        return $query->where('court_id', $courtId)->aktifPadaJam($tanggal, $mulai, $selesai);
+    }
+
+    public function durasiJam(): int
+    {
+        return intdiv(strtotime($this->jam_selesai) - strtotime($this->jam_mulai), 3600);
+    }
+
+    public function jamLabel(): string
+    {
+        return substr($this->jam_mulai, 0, 5) . ' - ' . substr($this->jam_selesai, 0, 5);
+    }
+
+    public function bisaDibatalkan(): bool
+    {
+        return $this->status === 'pending' && $this->payment?->status !== 'lunas';
+    }
+
+    public function statusBadge(): string
+    {
+        return match ($this->status) {
+            'confirmed' => 'bg-success',
+            'batal' => 'bg-secondary',
+            default => 'bg-warning text-dark',
+        };
+    }
 }

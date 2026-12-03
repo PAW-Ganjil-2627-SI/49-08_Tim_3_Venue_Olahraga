@@ -16,4 +16,22 @@ class Payment extends Model
     {
         return $this->belongsTo(Booking::class, 'booking_id');
     }
+
+    public function statusLabel(): string
+    {
+        return match ($this->status) {
+            'lunas' => 'Lunas',
+            'menunggu_verifikasi' => 'Menunggu Verifikasi',
+            default => 'Belum Bayar',
+        };
+    }
+
+    public function statusBadge(): string
+    {
+        return match ($this->status) {
+            'lunas' => 'bg-success',
+            'menunggu_verifikasi' => 'bg-info text-dark',
+            default => 'bg-danger',
+        };
+    }
 }
