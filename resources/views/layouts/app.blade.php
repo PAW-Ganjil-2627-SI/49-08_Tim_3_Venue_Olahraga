@@ -9,7 +9,7 @@
 <body class="bg-light">
 
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
-        <div class="container">
+        <div class="container-fluid px-4">
             <a class="navbar-brand" href="{{ route('dashboard') }}">Venue Olahraga</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
                 <span class="navbar-toggler-icon"></span>
@@ -41,7 +41,7 @@
     @endforeach
 </ul>
 
-                <span class="navbar-text me-3">
+                <span class="navbar-text me-3 text-nowrap">
                     {{ Auth::user()->nama }}
                     <span class="badge {{ Auth::user()->isAdmin() ? 'bg-danger' : 'bg-secondary' }}">{{ ucfirst(Auth::user()->role) }}</span>
                 </span>
