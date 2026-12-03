@@ -36,7 +36,7 @@
                         <td class="text-nowrap">
                             <a href="{{ route('admin.lapangan.edit', $c) }}" class="btn btn-warning btn-sm">Edit</a>
                             <form action="{{ route('admin.lapangan.destroy', $c) }}" method="POST" class="d-inline"
-                                  onsubmit="return confirm('Hapus lapangan ini? Booking terkait juga ikut terhapus.')">
+                                  onsubmit="return confirm('Hapus lapangan ini?')">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-danger btn-sm">Hapus</button>

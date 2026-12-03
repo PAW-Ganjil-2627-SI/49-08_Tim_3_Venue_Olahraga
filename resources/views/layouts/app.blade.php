@@ -8,47 +8,79 @@
 </head>
 <body class="bg-light">
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
-        <div class="container-fluid px-4">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <div class="container">
             <a class="navbar-brand" href="{{ route('dashboard') }}">Venue Olahraga</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
-            <div class="collapse navbar-collapse" id="navMenu">
-                @php
-    $menu = [
-        ['route' => 'dashboard',              'pattern' => 'dashboard',          'label' => 'Dashboard',        'admin' => false],
-        ['route' => 'lapangan.index',         'pattern' => 'lapangan.*',         'label' => 'Lapangan',         'admin' => false],
-        ['route' => 'jadwal.index',           'pattern' => 'jadwal.*',           'label' => 'Jadwal',           'admin' => false],
-        ['route' => 'booking.index',          'pattern' => 'booking.*',          'label' => 'Booking Saya',     'admin' => false],
-        ['route' => 'admin.pelanggan.index',  'pattern' => 'admin.pelanggan.*',  'label' => 'Kelola Pelanggan', 'admin' => true],
-        ['route' => 'admin.lapangan.index',   'pattern' => 'admin.lapangan.*',   'label' => 'Kelola Lapangan',  'admin' => true],
-        ['route' => 'admin.instruktur.index', 'pattern' => 'admin.instruktur.*', 'label' => 'Kelola Instruktur', 'admin' => true],
-        ['route' => 'admin.alat.index',       'pattern' => 'admin.alat.*',       'label' => 'Kelola Alat',      'admin' => true],
-        ['route' => 'admin.booking.index',    'pattern' => 'admin.booking.*',    'label' => 'Kelola Booking',   'admin' => true],
-        ['route' => 'admin.pembayaran.index', 'pattern' => 'admin.pembayaran.*', 'label' => 'Pembayaran',       'admin' => true],
-        ['route' => 'profil.edit',            'pattern' => 'profil.*',           'label' => 'Profil Saya',      'admin' => false],
-    ];
-@endphp
-<ul class="navbar-nav me-auto">
-    @foreach($menu as $item)
-        @continue($item['admin'] && ! Auth::user()->isAdmin())
-        @continue(! Route::has($item['route']))
-        <li class="nav-item">
-            <a class="nav-link {{ request()->routeIs($item['pattern']) ? 'active' : '' }}" href="{{ route($item['route']) }}">{{ $item['label'] }}</a>
-        </li>
-    @endforeach
-</ul>
+            @php
+                // Menu untuk semua user (admin juga bisa booking)
+                $menuUtama = [
+                    ['route' => 'dashboard',      'pattern' => 'dashboard',  'label' => 'Dashboard'],
+                    ['route' => 'lapangan.index', 'pattern' => 'lapangan.*', 'label' => 'Lapangan'],
+                    ['route' => 'jadwal.index',   'pattern' => 'jadwal.*',   'label' => 'Jadwal'],
+                    ['route' => 'booking.index',  'pattern' => 'booking.*',  'label' => 'Booking Saya'],
+                ];
 
-                <span class="navbar-text me-3 text-nowrap">
-                    {{ Auth::user()->nama }}
-                    <span class="badge {{ Auth::user()->isAdmin() ? 'bg-danger' : 'bg-secondary' }}">{{ ucfirst(Auth::user()->role) }}</span>
-                </span>
-                <form action="{{ route('logout') }}" method="POST" class="d-inline">
-                    @csrf
-                    <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
-                </form>
+                // Menu khusus admin, dikelompokkan di dropdown "Kelola"
+                $menuAdmin = [
+                    ['route' => 'admin.pelanggan.index',  'pattern' => 'admin.pelanggan.*',  'label' => 'Pelanggan'],
+                    ['route' => 'admin.lapangan.index',   'pattern' => 'admin.lapangan.*',   'label' => 'Lapangan'],
+                    ['route' => 'admin.instruktur.index', 'pattern' => 'admin.instruktur.*', 'label' => 'Instruktur'],
+                    ['route' => 'admin.alat.index',       'pattern' => 'admin.alat.*',       'label' => 'Alat'],
+                    ['route' => 'admin.booking.index',    'pattern' => 'admin.booking.*',    'label' => 'Booking'],
+                    ['route' => 'admin.pembayaran.index', 'pattern' => 'admin.pembayaran.*', 'label' => 'Pembayaran'],
+                ];
+                $menuAdmin = array_filter($menuAdmin, fn ($m) => Route::has($m['route']));
+            @endphp
+
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav me-auto">
+                    @foreach ($menuUtama as $item)
+                        @continue(! Route::has($item['route']))
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs($item['pattern']) ? 'active' : '' }}"
+                               href="{{ route($item['route']) }}">{{ $item['label'] }}</a>
+                        </li>
+                    @endforeach
+
+                    @if (Auth::user()->isAdmin() && count($menuAdmin))
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle {{ request()->routeIs('admin.*') ? 'active' : '' }}"
+                               href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Kelola</a>
+                            <ul class="dropdown-menu">
+                                @foreach ($menuAdmin as $item)
+                                    <li>
+                                        <a class="dropdown-item {{ request()->routeIs($item['pattern']) ? 'active' : '' }}"
+                                           href="{{ route($item['route']) }}">{{ $item['label'] }}</a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </li>
+                    @endif
+                </ul>
+
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle text-nowrap {{ request()->routeIs('profil.*') ? 'active' : '' }}"
+                           href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            {{ Auth::user()->nama }}
+                            <span class="badge {{ Auth::user()->isAdmin() ? 'bg-danger' : 'bg-secondary' }}">{{ ucfirst(Auth::user()->role) }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{{ route('profil.edit') }}">Profil Saya</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form action="{{ route('logout') }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="dropdown-item text-danger">Logout</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
             </div>
         </div>
     </nav>

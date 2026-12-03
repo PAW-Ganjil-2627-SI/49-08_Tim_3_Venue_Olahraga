@@ -28,7 +28,7 @@ class TransaksiTest extends TestCase
         foreach (['/', '/admin/booking', '/admin/pembayaran', "/booking/{$b->id}"] as $url) {
             $this->actingAs($this->admin())->get($url)->assertOk();
         }
-        $this->actingAs($this->admin())->get('/')->assertSee('Booking Hari Ini')->assertSee('Kelola Booking');
+        $this->actingAs($this->admin())->get('/')->assertSee('Booking Hari Ini')->assertSee('Kelola');
         $this->actingAs($this->user())->get('/')->assertSee('Booking Terakhir Saya')->assertDontSee('Segera Hadir');
     }
 

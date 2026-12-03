@@ -71,10 +71,16 @@ class PelangganController extends Controller
         return redirect()->route('admin.pelanggan.index')->with('success', 'Data pelanggan berhasil diperbarui.');
     }
 
-    public function destroy(Request $request, Pelanggan $pelanggan)
+       public function destroy(Request $request, Pelanggan $pelanggan)
     {
         if ($pelanggan->is($request->user())) {
             return back()->with('error', 'Anda tidak dapat menghapus akun yang sedang dipakai login.');
+        }
+
+        // Jangan hapus pelanggan yang punya riwayat booking, supaya data booking & pembayaran tidak ikut hilang
+        $jumlahBooking = $pelanggan->bookings()->count();
+        if ($jumlahBooking > 0) {
+            return back()->with('error', "Pelanggan \"{$pelanggan->nama}\" tidak bisa dihapus karena punya {$jumlahBooking} riwayat booking.");
         }
 
         $pelanggan->delete();

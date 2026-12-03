@@ -55,13 +55,20 @@ class CourtController extends Controller
         return redirect()->route('admin.lapangan.index')->with('success', 'Lapangan berhasil diperbarui.');
     }
 
-    public function destroy(Court $court)
+       public function destroy(Court $court)
     {
+        // Jangan hapus lapangan yang punya riwayat booking, supaya data booking & pembayaran tidak ikut hilang
+        $jumlahBooking = $court->bookings()->count();
+        if ($jumlahBooking > 0) {
+            return back()->with('error', "Lapangan \"{$court->nama}\" tidak bisa dihapus karena punya {$jumlahBooking} riwayat booking. "
+                . 'Ubah Status Booking menjadi Nonaktif agar tidak bisa dipesan lagi.');
+        }
+
         $court->delete();
 
         return redirect()->route('admin.lapangan.index')->with('success', 'Lapangan berhasil dihapus.');
     }
-
+    
     private function validasi(Request $request): array
     {
         return $request->validate([

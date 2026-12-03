@@ -52,8 +52,15 @@ class AlatController extends Controller
         return redirect()->route('admin.alat.index')->with('success', 'Data alat berhasil diperbarui.');
     }
 
-    public function destroy(Alat $alat)
+        public function destroy(Alat $alat)
     {
+        // Jangan hapus alat yang pernah disewa, supaya rincian biaya booking tidak hilang
+        $jumlahSewa = $alat->bookings()->count();
+        if ($jumlahSewa > 0) {
+            return back()->with('error', "Alat \"{$alat->nama_alat}\" tidak bisa dihapus karena sudah dipakai di {$jumlahSewa} booking. "
+                . 'Ubah kondisinya menjadi Rusak Berat atau stoknya menjadi 0 agar tidak bisa disewa lagi.');
+        }
+
         $alat->delete();
         return redirect()->route('admin.alat.index')->with('success', 'Data alat berhasil dihapus.');
     }
