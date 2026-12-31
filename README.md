@@ -29,3 +29,4 @@ peran admin dan user, middleware role, dan CRUD pelanggan.
 - Middleware `role` untuk membatasi halaman admin
 - CRUD pelanggan (khusus admin): tambah, lihat, ubah, hapus, cari, filter level
 - Profil: user bisa mengubah data dirinya sendiri
+Anggota: Cantika
